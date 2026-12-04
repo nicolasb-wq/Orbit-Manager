@@ -1,17 +1,2 @@
-import { describe, expect, it } from 'vitest';
-import { createEmptyBlueprint, validateBlueprint } from '../../src/domain/vehicles/blueprint';
-describe('blueprint validation',()=>{
-  it('accepts a tank and an engine',()=>{
-    const blueprint=createEmptyBlueprint();
-    blueprint.parts=[
-      {instanceId:'t',partId:'fuel-tank-s',x:0,y:0,rotationDeg:0,stage:0},
-      {instanceId:'e',partId:'engine-small',x:0,y:2,rotationDeg:0,stage:0}
-    ];
-    expect(validateBlueprint(blueprint)).toEqual([]);
-  });
-  it('rejects non-finite coordinates',()=>{
-    const blueprint=createEmptyBlueprint();
-    blueprint.parts=[{instanceId:'t',partId:'fuel-tank-s',x:NaN,y:0,rotationDeg:0,stage:0}];
-    expect(validateBlueprint(blueprint)).toContain('Bauteilposition oder Rotation ist ungültig.');
-  });
-});
+import{describe,expect,it}from'vitest';import{createEmptyBlueprint,validateBlueprint}from'../../src/domain/vehicles/blueprint';
+describe('blueprint validation',()=>{it('creates schema v2 with connections',()=>{const b=createEmptyBlueprint();expect(b.schemaVersion).toBe(2);expect(b.connections).toEqual([])});it('accepts a connected tank and engine',()=>{const b=createEmptyBlueprint();b.parts=[{instanceId:'t',partId:'fuel-tank-s',x:0,y:0,rotationDeg:0,stage:0},{instanceId:'e',partId:'engine-small',x:0,y:2.4,rotationDeg:0,stage:0}];b.connections=[{id:'t--e',parentInstanceId:'t',parentAttachmentId:'bottom',childInstanceId:'e',childAttachmentId:'top'}];expect(validateBlueprint(b)).toEqual([])});it('rejects invalid coordinates',()=>{const b=createEmptyBlueprint();b.parts=[{instanceId:'t',partId:'fuel-tank-s',x:NaN,y:0,rotationDeg:0,stage:0}];expect(validateBlueprint(b)).toContain('Bauteilposition oder Rotation ist ungültig.')});it('rejects dangling connections',()=>{const b=createEmptyBlueprint();b.parts=[{instanceId:'t',partId:'fuel-tank-s',x:0,y:0,rotationDeg:0,stage:0}];b.connections=[{id:'bad',parentInstanceId:'t',parentAttachmentId:'bottom',childInstanceId:'x',childAttachmentId:'top'}];expect(validateBlueprint(b)).toContain('Eine Verbindung verweist auf ein nicht vorhandenes Bauteil.')})});
