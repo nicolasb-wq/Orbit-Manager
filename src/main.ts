@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import './styles.css';
 import { BaseScene } from './scenes/BaseScene';
 import { EditorScene } from './scenes/EditorScene';
-import { EditorScene } from './scenes/EditorScene';
 import { PART_CATALOG } from './domain/parts/catalog';
 import { calculateVehicleMetrics } from './domain/vehicles/metrics';
 
