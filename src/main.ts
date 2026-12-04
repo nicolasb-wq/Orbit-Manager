@@ -33,6 +33,10 @@ function renderParts():void {
 }
 renderParts();
 $('undo-part').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).undo());
+$('rotate-part').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).rotateSelected());
+$('mirror-part').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).mirrorSelected());
+$('stage-down').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).changeSelectedStage(-1));
+$('stage-up').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).changeSelectedStage(1));
 $('save-blueprint').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).save());
 game.events.on('blueprint:changed',(blueprint:any)=>{
   const metrics=calculateVehicleMetrics(blueprint);
