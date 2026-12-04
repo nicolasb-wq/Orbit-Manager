@@ -1,18 +1,4 @@
-import type { VehicleBlueprint } from '../domain/parts/types';
-const KEY = 'orbit-manager-2-blueprints';
-interface SaveEnvelope { schemaVersion: 1; blueprints: VehicleBlueprint[]; }
-export function loadBlueprints(): VehicleBlueprint[] {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as SaveEnvelope;
-    if (parsed.schemaVersion !== 1 || !Array.isArray(parsed.blueprints)) return [];
-    return parsed.blueprints;
-  } catch { return []; }
-}
-export function saveBlueprint(blueprint: VehicleBlueprint): void {
-  const blueprints = loadBlueprints().filter(item => item.id !== blueprint.id);
-  blueprints.push(blueprint);
-  const envelope: SaveEnvelope = { schemaVersion: 1, blueprints };
-  localStorage.setItem(KEY, JSON.stringify(envelope));
-}
+import type{VehicleBlueprint,PartConnection}from'../domain/parts/types';const KEY='orbit-manager-2-blueprints';interface Envelope{schemaVersion:2;blueprints:VehicleBlueprint[]}
+function migrate(v:unknown):VehicleBlueprint|null{if(!v||typeof v!=='object')return null;const p=v as Partial<VehicleBlueprint>&{schemaVersion?:number};if((p.schemaVersion!==1&&p.schemaVersion!==2)||!Array.isArray(p.parts)||typeof p.id!=='string'||typeof p.name!=='string')return null;return{...p,schemaVersion:2,parts:p.parts,connections:(Array.isArray(p.connections)?p.connections:[]) as PartConnection[]} as VehicleBlueprint}
+export function loadBlueprints():VehicleBlueprint[]{try{const raw=localStorage.getItem(KEY);if(!raw)return[];const p=JSON.parse(raw) as{schemaVersion?:number;blueprints?:unknown[]};if((p.schemaVersion!==1&&p.schemaVersion!==2)||!Array.isArray(p.blueprints))return[];return p.blueprints.map(migrate).filter((v):v is VehicleBlueprint=>v!==null)}catch{return[]}}
+export function saveBlueprint(b:VehicleBlueprint):void{const list=loadBlueprints().filter(v=>v.id!==b.id);list.push({...b,schemaVersion:2,connections:b.connections??[]});localStorage.setItem(KEY,JSON.stringify({schemaVersion:2,blueprints:list} satisfies Envelope))}
