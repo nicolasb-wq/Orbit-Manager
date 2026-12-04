@@ -4,6 +4,7 @@ import { BaseScene } from './scenes/BaseScene';
 import { EditorScene } from './scenes/EditorScene';
 import { PART_CATALOG } from './domain/parts/catalog';
 import { calculateVehicleMetrics } from './domain/vehicles/metrics';
+import { createFlightPlan, createStagingState, separateCurrentStage, type FlightPlan, type StagingState } from './domain/vehicles/flightPlan';
 
 const game = new Phaser.Game({
   type: Phaser.CANVAS, parent: 'game-root', width: 1100, height: 620,
@@ -38,6 +39,29 @@ $('mirror-part').addEventListener('click',()=>(game.scene.getScene('editor') as 
 $('stage-down').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).changeSelectedStage(-1));
 $('stage-up').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).changeSelectedStage(1));
 $('save-blueprint').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).save());
+let currentPlan:FlightPlan|null=null;
+let stagingState:StagingState|null=null;
+function renderFlightPlan():void {
+  const output=$<HTMLElement>('flight-plan-output');
+  const separate=$<HTMLButtonElement>('separate-stage');
+  if(!currentPlan){output.textContent='Noch keine Flugvorbereitung durchgeführt.';separate.disabled=true;return;}
+  const errors=currentPlan.errors.map(error=>'<p class="flight-error">✕ '+error+'</p>').join('');
+  const warnings=currentPlan.warnings.map(warning=>'<p class="flight-warning">⚠ '+warning+'</p>').join('');
+  const stages=currentPlan.stages.map((stage,index)=>'<div class="flight-stage"><strong>Stufe '+(stage.stageNumber+1)+(stagingState?.stageIndex===index&&stagingState.active?' · AKTIV':'')+'</strong>'+(stage.thrustN/1000).toFixed(0)+' kN Schub · '+stage.twr.toFixed(2)+' TWR · '+stage.fuelMassKg.toLocaleString('de-DE')+' kg Treibstoff · '+stage.estimatedBurnSeconds.toFixed(1)+' s Brennzeit · '+stage.deltaVKmS.toFixed(2)+' km/s ideal</div>').join('');
+  const stateText=stagingState?.active?'<p class="flight-success">Sequenz aktiv: Stufe '+(currentPlan.stages[stagingState.stageIndex].stageNumber+1)+' ist als Nächstes an der Reihe.</p>':'<p class="flight-success">Alle angetriebenen Stufen wurden getrennt. Nutzlast verbleibt.</p>';
+  output.innerHTML=errors+warnings+stages+(currentPlan.ready?stateText:'')+'<p class="small-note">'+currentPlan.payloadPartIds.length+' Nutzlast-/Restmodule verbleiben nach den angetriebenen Stufen.</p>';
+  separate.disabled=!currentPlan.ready||!stagingState?.active;
+}
+$('prepare-flight').addEventListener('click',()=>{
+  const blueprint=(game.scene.getScene('editor') as EditorScene).getBlueprint();
+  currentPlan=createFlightPlan(blueprint);
+  stagingState=currentPlan.ready?createStagingState(currentPlan):null;
+  $('flight-prep').hidden=false;
+  renderFlightPlan();
+});
+$('separate-stage').addEventListener('click',()=>{
+  if(currentPlan&&stagingState){stagingState=separateCurrentStage(currentPlan,stagingState);renderFlightPlan();}
+});
 game.events.on('blueprint:changed',(blueprint:any)=>{
   const metrics=calculateVehicleMetrics(blueprint);
   $('editor-stats').innerHTML=`<div>Trockenmasse<strong>${metrics.dryMassKg.toFixed(0)} kg</strong></div><div>Treibstoff<strong>${metrics.fuelMassKg.toFixed(0)} kg</strong></div><div>Schub<strong>${(metrics.thrustN/1000).toFixed(0)} kN</strong></div><div>Delta-v (ideal)<strong>${metrics.deltaVKmS.toFixed(2)} km/s</strong></div><div>Start-TWR<strong>${metrics.twr.toFixed(2)}</strong></div><div>Kosten<strong>${metrics.cost.toLocaleString('de-DE')} $</strong></div>`;
