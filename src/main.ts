@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import './styles.css';
 import { BaseScene } from './scenes/BaseScene';
 import { EditorScene } from './scenes/EditorScene';
+import { EditorScene } from './scenes/EditorScene';
 import { PART_CATALOG } from './domain/parts/catalog';
 import { calculateVehicleMetrics } from './domain/vehicles/metrics';
 
@@ -28,12 +29,12 @@ let selected='fuel-tank-m';
 function renderParts():void {
   partList.innerHTML=PART_CATALOG.map(part=>`<button class="part-choice ${part.id===selected?'selected':''}" data-part="${part.id}"><span>${part.name}</span><small>${(part.massKg).toLocaleString('de-DE')} kg</small></button>`).join('');
   partList.querySelectorAll<HTMLButtonElement>('[data-part]').forEach(button=>button.addEventListener('click',()=>{
-    selected=button.dataset.part!;game.scene.getScene('editor')?.setSelectedPart(selected);renderParts();
+    selected=button.dataset.part!;(game.scene.getScene('editor') as EditorScene).setSelectedPart(selected);renderParts();
   }));
 }
 renderParts();
-$('undo-part').addEventListener('click',()=>game.scene.getScene('editor')?.undo());
-$('save-blueprint').addEventListener('click',()=>game.scene.getScene('editor')?.save());
+$('undo-part').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).undo());
+$('save-blueprint').addEventListener('click',()=>(game.scene.getScene('editor') as EditorScene).save());
 game.events.on('blueprint:changed',(blueprint:any)=>{
   const metrics=calculateVehicleMetrics(blueprint);
   $('editor-stats').innerHTML=`<div>Trockenmasse<strong>${metrics.dryMassKg.toFixed(0)} kg</strong></div><div>Treibstoff<strong>${metrics.fuelMassKg.toFixed(0)} kg</strong></div><div>Schub<strong>${(metrics.thrustN/1000).toFixed(0)} kN</strong></div><div>Delta-v (ideal)<strong>${metrics.deltaVKmS.toFixed(2)} km/s</strong></div><div>Start-TWR<strong>${metrics.twr.toFixed(2)}</strong></div><div>Kosten<strong>${metrics.cost.toLocaleString('de-DE')} $</strong></div>`;
