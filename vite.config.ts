@@ -10,6 +10,5 @@ export default defineConfig({
         orbitManager2: 'orbit-manager-2.html'
       }
     }
-  },
-  test: undefined
+  }
 });
