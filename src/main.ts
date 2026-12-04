@@ -18,7 +18,7 @@ const basePanel=$<HTMLElement>('base-panel'), editorPanel=$<HTMLElement>('editor
 function setScene(name:'base'|'editor'):void {
   game.scene.start(name);tabs.forEach(tab=>tab.classList.toggle('active',tab.dataset.scene===name));
   title.textContent=name==='base'?'Raumfahrtbasis':'Fahrzeugkonstruktion';
-  hint.textContent=name==='base'?'Wähle Konstruktion, um eine Rakete aus Modulen aufzubauen.':'Klicke in die Zeichenfläche, um das ausgewählte Bauteil zu platzieren.';
+  hint.textContent=name==='base'?'Wähle Konstruktion, um eine Rakete aus Modulen aufzubauen.':'Bauteil wählen und platzieren. Vorhandene Teile ziehen; R dreht, 1–4 weisen Stufen zu.';
   basePanel.hidden=name!=='base';editorPanel.hidden=name!=='editor';
 }
 tabs.forEach(tab=>tab.addEventListener('click',()=>setScene(tab.dataset.scene as 'base'|'editor')));
