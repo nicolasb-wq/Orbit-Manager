@@ -27,6 +27,7 @@ export class EditorScene extends Phaser.Scene{
  rotateSelected():void{const p=this.blueprint.parts.find(v=>v.instanceId===this.selectedInstanceId);if(p)p.rotationDeg=(p.rotationDeg+90)%360;else this.placementRotation=(this.placementRotation+90)%360;this.rebuild();this.changed()}
  mirrorSelected():void{const p=this.blueprint.parts.find(v=>v.instanceId===this.selectedInstanceId);if(!p)return;p.x=-p.x;this.rebuild();this.changed()}
  setSelectedStage(n:number):void{const p=this.blueprint.parts.find(v=>v.instanceId===this.selectedInstanceId);if(!p)return;p.stage=Math.max(0,Math.min(9,n));this.changed()}
+ changeSelectedStage(delta:number):void{const p=this.blueprint.parts.find(v=>v.instanceId===this.selectedInstanceId);if(p)this.setSelectedStage(p.stage+delta)}
  undo():void{if(this.selectedInstanceId)this.blueprint.parts=this.blueprint.parts.filter(p=>p.instanceId!==this.selectedInstanceId);else this.blueprint.parts.pop();this.selectedInstanceId=null;this.rebuild();this.changed()}
  save():void{const errors=validateBlueprint(this.blueprint);if(errors.length){this.game.events.emit('blueprint:save-error',errors);return}saveBlueprint(this.blueprint);this.game.events.emit('blueprint:saved',this.blueprint.name)}
  private changed():void{this.renderBlueprint();this.game.events.emit('blueprint:changed',this.blueprint)}
