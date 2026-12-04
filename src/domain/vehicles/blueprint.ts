@@ -1,17 +1,3 @@
-import { getPart } from '../parts/catalog';
-import type { VehicleBlueprint } from '../parts/types';
-export function validateBlueprint(blueprint: VehicleBlueprint): string[] {
-  const errors: string[] = [];
-  if (!blueprint.name.trim()) errors.push('Der Bauplan benötigt einen Namen.');
-  if (blueprint.parts.length === 0) errors.push('Das Fahrzeug enthält noch keine Bauteile.');
-  for (const part of blueprint.parts) {
-    if (!getPart(part.partId)) errors.push(`Unbekanntes Bauteil: ${part.partId}`);
-    if (![part.x, part.y, part.rotationDeg].every(Number.isFinite)) errors.push('Bauteilposition oder Rotation ist ungültig.');
-  }
-  if (!blueprint.parts.some(part => getPart(part.partId)?.category === 'engine')) errors.push('Mindestens ein Triebwerk wird benötigt.');
-  if (!blueprint.parts.some(part => getPart(part.partId)?.category === 'tank')) errors.push('Mindestens ein Treibstofftank wird benötigt.');
-  return errors;
-}
-export function createEmptyBlueprint(name = 'Neue Trägerrakete'): VehicleBlueprint {
-  return { schemaVersion: 1, id: crypto.randomUUID(), name, type: 'launcher', createdAt: new Date().toISOString(), parts: [] };
-}
+import{getPart}from'../parts/catalog';import type{VehicleBlueprint}from'../parts/types';
+export function validateBlueprint(b:VehicleBlueprint):string[]{const e:string[]=[];if(!b.name.trim())e.push('Der Bauplan benötigt einen Namen.');if(!b.parts.length)e.push('Das Fahrzeug enthält noch keine Bauteile.');const ids=new Set(b.parts.map(p=>p.instanceId));if(ids.size!==b.parts.length)e.push('Bauteil-IDs müssen eindeutig sein.');for(const p of b.parts){if(!getPart(p.partId))e.push(`Unbekanntes Bauteil: ${p.partId}`);if(![p.x,p.y,p.rotationDeg].every(Number.isFinite))e.push('Bauteilposition oder Rotation ist ungültig.');if(!Number.isInteger(p.stage)||p.stage<0||p.stage>9)e.push('Stufennummer muss zwischen 0 und 9 liegen.')}if(!b.parts.some(p=>getPart(p.partId)?.category==='engine'))e.push('Mindestens ein Triebwerk wird benötigt.');if(!b.parts.some(p=>getPart(p.partId)?.category==='tank'))e.push('Mindestens ein Treibstofftank wird benötigt.');const pairs=new Set<string>();for(const c of b.connections??[]){if(!ids.has(c.parentInstanceId)||!ids.has(c.childInstanceId))e.push('Eine Verbindung verweist auf ein nicht vorhandenes Bauteil.');if(c.parentInstanceId===c.childInstanceId)e.push('Ein Bauteil kann nicht mit sich selbst verbunden sein.');const k=[c.parentInstanceId,c.childInstanceId].sort().join(':');if(pairs.has(k))e.push('Zwischen zwei Bauteilen darf nur eine Verbindung bestehen.');pairs.add(k)}return e}
+export function createEmptyBlueprint(name='Neue Trägerrakete'):VehicleBlueprint{return{schemaVersion:2,id:crypto.randomUUID(),name,type:'launcher',createdAt:new Date().toISOString(),parts:[],connections:[]}}
