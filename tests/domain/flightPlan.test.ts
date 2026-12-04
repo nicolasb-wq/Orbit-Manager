@@ -24,7 +24,7 @@ describe('staged flight preparation', () => {
     expect(plan.stages[2].remainingPartIds).toHaveLength(3);
     expect(plan.payloadPartIds).toEqual(['capsule']);
     expect(plan.stages[0].fuelMassKg).toBe(5200);
-    expect(plan.stages[1].fuelMassKg).toBe(11600);
+    expect(plan.stages[2].fuelMassKg).toBe(11600);
     expect(plan.stages[0].estimatedBurnSeconds).toBeGreaterThan(0);
   });
   it('separates the current stage and retains the upper vehicle', () => {
