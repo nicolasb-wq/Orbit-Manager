@@ -37,12 +37,20 @@ Der 2.0-Prototyp läuft unter einer eigenen HTML-Einstiegsseite. `index.html` bl
 - Bauteile im Katalog auswählen und per Klick frei auf der Editorfläche platzieren.
 - Masse, Treibstoff, Schub, TWR, ideales Delta-v und Teilekosten berechnen.
 - Bauplan lokal im Browser speichern.
+- Flugvorbereitung mit stufenweiser Schub-, TWR-, Treibstoff- und Brennzeitabschätzung.
+- Sequenzvorschau mit aktiven Antriebsstufen, passiven Trennstufen und Nutzlast-Restgruppe.
 
 ## Noch nicht umgesetzt
 - Snap-/Verbindungspunkte und strukturelle Verbindungsvalidierung.
 - Verschieben bereits platzierter Teile, Rotation, Spiegelung und Symmetrie.
 - Mehrstufige Baugruppen-/Stufenzuordnung und Undo/Redo-Verlauf.
 - Vollständige Migration des Legacy-Katalogs und bestehender Spielstände.
-- Neue Flugphysik und spielbare Missionen aus dem 2.0-Editor.
+- Vollständige zeitbasierte Flugphysik, Schwerkraft-/Widerstandsmodell und spielbare Missionen aus dem 2.0-Editor.
 
 Die Kennzahl Delta-v ist im aktuellen Editor eine idealisierte Einzelstufenabschätzung ohne Gravitations- und Luftwiderstandsverluste. Sie ist noch keine Missionsfreigabe.
+
+
+## Flugvorbereitung (aktueller Entwicklungsstand)
+Die Flugvorbereitung erstellt aus den Stufennummern einen geordneten Stufenplan. Angetriebene Stufen erhalten eine idealisierte Brennzeit-, TWR- und Delta-v-Schätzung. Stufen ohne Triebwerk zwischen zwei Antriebsstufen werden als passive Trennereignisse behandelt. Mit „Aktuelle Stufe abtrennen“ lässt sich die Trennsequenz durchspielen und prüfen, welche Module abgeworfen werden und welche Nutzlast verbleibt.
+
+Dies ist noch keine zeitbasierte Flugsimulation: Es gibt aktuell keine Flugbahn, Schwerkraftintegration, Luftwiderstandsverluste, Treibstoffverbrauch in Echtzeit oder automatische Brennschluss-Erkennung. Die Kennzahlen dienen der Konstruktions- und Stufenplanprüfung.
