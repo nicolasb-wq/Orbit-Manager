@@ -17,7 +17,11 @@ const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-scene]')];
 const title=$<HTMLElement>('scene-title'), hint=$<HTMLElement>('scene-hint');
 const basePanel=$<HTMLElement>('base-panel'), editorPanel=$<HTMLElement>('editor-panel');
 function setScene(name:'base'|'editor'):void {
-  game.scene.start(name);tabs.forEach(tab=>tab.classList.toggle('active',tab.dataset.scene===name));
+  const other=name==='base'?'editor':'base';
+  if(game.scene.isActive(other))game.scene.sleep(other);
+  if(game.scene.isSleeping(name))game.scene.wake(name);
+  else if(!game.scene.isActive(name))game.scene.start(name);
+  tabs.forEach(tab=>tab.classList.toggle('active',tab.dataset.scene===name));
   title.textContent=name==='base'?'Raumfahrtbasis':'Fahrzeugkonstruktion';
   hint.textContent=name==='base'?'Wähle Konstruktion, um eine Rakete aus Modulen aufzubauen.':'Bauteil wählen und platzieren. Vorhandene Teile ziehen; R dreht, 1–4 weisen Stufen zu.';
   basePanel.hidden=name!=='base';editorPanel.hidden=name!=='editor';
@@ -63,6 +67,7 @@ $('separate-stage').addEventListener('click',()=>{
   if(currentPlan&&stagingState){stagingState=separateCurrentStage(currentPlan,stagingState);renderFlightPlan();}
 });
 game.events.on('blueprint:changed',(blueprint:any)=>{
+  currentPlan=null;stagingState=null;$('flight-prep').hidden=true;
   const metrics=calculateVehicleMetrics(blueprint);
   $('editor-stats').innerHTML=`<div>Trockenmasse<strong>${metrics.dryMassKg.toFixed(0)} kg</strong></div><div>Treibstoff<strong>${metrics.fuelMassKg.toFixed(0)} kg</strong></div><div>Schub<strong>${(metrics.thrustN/1000).toFixed(0)} kN</strong></div><div>Delta-v (ideal)<strong>${metrics.deltaVKmS.toFixed(2)} km/s</strong></div><div>Start-TWR<strong>${metrics.twr.toFixed(2)}</strong></div><div>Kosten<strong>${metrics.cost.toLocaleString('de-DE')} $</strong></div>`;
 });
