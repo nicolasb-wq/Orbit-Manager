@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Orbit Manager 2.0 – Entwicklungsprototyp</title>
+</head>
+<body>
+  <div id="om2-app">
+    <header class="om2-topbar">
+      <a class="om2-brand" href="./index.html"><span class="om2-mark">◈</span> ORBIT MANAGER <b>2.0</b></a>
+      <div class="om2-status"><span class="om2-live"></span> ENTWICKLUNGSPROTOTYP</div>
+    </header>
+    <main class="om2-layout">
+      <section class="om2-world">
+        <div class="om2-scene-head"><div><span class="eyebrow">KOMPLEX · ERDORBIT</span><h1 id="scene-title">Raumfahrtbasis</h1></div><div class="om2-tabs"><button class="active" data-scene="base">Basis</button><button data-scene="editor">Konstruktion</button></div></div>
+        <div id="game-root" aria-label="Interaktive 2D-Spielwelt"></div>
+        <div class="om2-hint" id="scene-hint">Wähle Konstruktion, um eine Rakete aus Modulen aufzubauen.</div>
+      </section>
+      <aside class="om2-panel">
+        <div class="panel-title"><span>MISSION CONTROL</span><span class="om2-chip">ALPHA</span></div>
+        <div id="base-panel">
+          <h2>Fahrzeughalle</h2><p>Die neue Basisansicht ist ein erster 2D-Szenenprototyp. Die bestehende Spielversion bleibt separat verfügbar.</p>
+          <div class="stat-grid"><div><small>Fahrzeuge</small><strong>01</strong></div><div><small>Startplätze</small><strong>02</strong></div></div>
+          <button class="om2-primary" id="open-editor">Konstruktion öffnen <span>→</span></button>
+        </div>
+        <div id="editor-panel" hidden>
+          <h2>Bauteilkatalog</h2><p>Bauteil auswählen und anschließend in der Zeichenfläche platzieren.</p>
+          <div class="part-list" id="part-list"></div>
+          <div class="editor-stats" id="editor-stats"></div>
+          <div class="editor-actions"><button id="undo-part">Rückgängig</button><button id="rotate-part">↻ 90° drehen</button></div><div class="editor-actions"><button id="mirror-part">Spiegel-Kopie</button><button id="stage-down">Stufe −</button><button id="stage-up">Stufe +</button></div><div class="editor-actions"><button id="save-blueprint">Bauplan speichern</button></div>
+          <p class="small-note" id="save-status" aria-live="polite">Bauplan wird lokal im Browser gespeichert.</p>
+        </div>
+      </aside>
+    </main>
+    <footer class="om2-footer"><span>ORBIT MANAGER 2.0 · 2D SPACEFLIGHT & AGENCY MANAGEMENT</span><a href="./index.html">Zur bisherigen Spielversion ↗</a></footer>
+  </div>
+  <script src="./data.js"></script>
+  <script src="./physics.js"></script>
+  <script src="./legacy-physics-bridge.js"></script>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
