@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PART_CATALOG, getPart } from '../domain/parts/catalog';
+import { getPart } from '../domain/parts/catalog';
 import { calculateVehicleMetrics } from '../domain/vehicles/metrics';
 import { validateBlueprint } from '../domain/vehicles/blueprint';
 import type { VehicleBlueprint } from '../domain/parts/types';
@@ -13,9 +13,11 @@ export class EditorScene extends Phaser.Scene {
   private originX = 0;
   private originY = 0;
   private drawing!: Phaser.GameObjects.Graphics;
+  private hudText!: Phaser.GameObjects.Text;
   constructor(){super('editor');}
   create():void {
     this.drawing=this.add.graphics();
+    this.hudText=this.add.text(18,16,'',{fontSize:'10px',color:'#80b9d1',letterSpacing:2}).setDepth(5);
     this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
       if(pointer.button!==0 || pointer.x<0 || pointer.y<0)return;
       const x=Math.round((pointer.x-this.originX)/this.scaleFactor*2)/2;
@@ -53,8 +55,7 @@ export class EditorScene extends Phaser.Scene {
       this.drawing.fillStyle(0x14283a,1);this.drawing.fillRect(px-pw*.35,py-ph*.36,pw*.7,Math.max(3,ph*.08));
     }
     const metrics=calculateVehicleMetrics(this.blueprint);
-    this.add.text(18,16,'VEHICLE DESIGN / 2D EDITOR',{fontSize:'10px',color:'#80b9d1',letterSpacing:2}).setDepth(5);
-    this.add.text(18,34,`${this.blueprint.parts.length} MODULE · ${metrics.totalMassKg.toFixed(0)} kg · TWR ${metrics.twr.toFixed(2)}`,{fontSize:'11px',color:'#d8e9f7'}).setDepth(5);
+    this.hudText.setText(['VEHICLE DESIGN / 2D EDITOR', `${this.blueprint.parts.length} MODULE · ${metrics.totalMassKg.toFixed(0)} kg · TWR ${metrics.twr.toFixed(2)}`]);
   }
   getBlueprint():VehicleBlueprint{return this.blueprint;}
 }
