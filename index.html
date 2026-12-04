@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORBIT MANAGER — Spaceshuttle &amp; Raketenstartcenter</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================ TOPBAR ============================ -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark">◈</div>
+      <div class="brand-text">
+        <strong>ORBIT MANAGER</strong>
+        <span>Startcenter · Missionskontrolle</span>
+      </div>
+    </div>
+
+    <div class="stat-strip">
+      <div class="stat"><span class="stat-ico">$</span><b id="statMoney">100.000</b><small>Kapital</small></div>
+      <div class="stat"><span class="stat-ico">⚛</span><b id="statFP">0</b><small>Forschung</small></div>
+      <div class="stat"><span class="stat-ico">★</span><b id="statRep">10</b><small>Ruf / 100</small></div>
+      <div class="stat"><span class="stat-ico">◷</span><b id="statDay">1</b><small>Tag</small></div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn ghost sm" id="btnSave" title="Spielstand speichern">Speichern</button>
+      <button class="btn ghost sm" id="btnExportSave" title="Spielstand als JSON exportieren">Export</button>
+      <button class="btn ghost sm" id="btnImportSave" title="Spielstand aus JSON importieren">Import</button>
+      <button class="btn ghost sm" id="btnSandbox" title="Sandbox-Modus: unbegrenzt Geld, alle Teile">Sandbox</button>
+    </div>
+  </header>
+
+  <!-- ============================= NAV ============================== -->
+  <nav id="mainnav">
+    <button class="navbtn active" data-screen="base"><i>◉</i>Startcenter</button>
+    <button class="navbtn" data-screen="contracts"><i>▤</i>Aufträge<span class="pill" id="navContractBadge">0</span></button>
+    <button class="navbtn" data-screen="vab"><i>⚙</i>Montagehalle</button>
+    <button class="navbtn" data-screen="launch"><i>▲</i>Startrampe</button>
+    <button class="navbtn" data-screen="tech"><i>❖</i>Forschung</button>
+    <button class="navbtn" data-screen="staff"><i>☰</i>Personal &amp; Flotte</button>
+  </nav>
+
+  <main id="screens">
+
+    <!-- ========================= STARTZENTRUM ======================= -->
+    <section class="screen active" id="screen-base">
+      <div class="base-layout">
+        <div class="col-main">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Startcenter</h2>
+              <span class="hint">Klicke ein Gebäude, um es auszubauen</span>
+            </div>
+            <div class="building-grid" id="buildingGrid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Ereignis-Log</h2>
+              <button class="btn ghost sm" id="btnClearLog">Leeren</button>
+            </div>
+            <ul class="loglist" id="eventLog"></ul>
+          </div>
+        </div>
+
+        <div class="col-side">
+          <div class="panel">
+            <div class="panel-head"><h2>Finanzen</h2></div>
+            <div id="financeBox"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Flotte &amp; Station</h2></div>
+            <div id="fleetBox"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Aktive Aufträge</h2></div>
+            <div id="activeBox"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= AUFTRAGSBRETT ====================== -->
+    <section class="screen" id="screen-contracts">
+      <div class="panel">
+        <div class="panel-head board-head">
+          <h2>Auftragsbrett</h2>
+          <div class="filters" id="contractFilter">
+            <button class="chip active" data-tier="all">Alle</button>
+            <button class="chip" data-tier="0">Tier 0</button>
+            <button class="chip" data-tier="1">Tier 1</button>
+            <button class="chip" data-tier="2">Tier 2</button>
+            <button class="chip" data-tier="3">Tier 3</button>
+            <button class="chip" data-tier="4">Tier 4</button>
+            <button class="chip" data-tier="5">Tier 5</button>
+          </div>
+          <button class="btn sm" id="btnNewOffers">Neue Angebote</button>
+        </div>
+        <div class="contract-grid" id="contractList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Aktive Aufträge</h2><span class="hint" id="activeCountHint"></span></div>
+        <div class="contract-grid" id="activeContracts"></div>
+      </div>
+    </section>
+
+    <!-- ========================= MONTAGEHALLE ======================= -->
+    <section class="screen" id="screen-vab">
+      <div class="vab-layout">
+        <aside class="panel vab-catalog">
+          <div class="panel-head"><h2>Bauteilkatalog</h2></div>
+          <div class="tabs" id="vabCatTabs"></div>
+          <input class="search" id="vabSearch" type="search" placeholder="Bauteil suchen …">
+          <div class="part-list" id="vabParts"></div>
+        </aside>
+
+        <div class="vab-center">
+          <div class="panel vab-canvas-panel">
+            <div class="vab-toolbar">
+              <input class="design-name" id="designName" value="Unbenannte Rakete" title="Name des Bauplans">
+              <button class="btn sm" id="btnNewStage">+ Stufe</button>
+              <button class="btn ghost sm" id="btnClearDesign">Leeren</button>
+              <button class="btn ghost sm" id="btnSaveBlueprint">Bauplan speichern</button>
+              <button class="btn ghost sm" id="btnOpenBlueprints">Baupläne</button>
+              <button class="btn ghost sm" id="btnExportBlueprint">Export</button>
+              <button class="btn ghost sm" id="btnImportBlueprint">Import</button>
+            </div>
+            <div class="vab-stagebar" id="stageBar"></div>
+            <div class="vab-canvas-wrap">
+              <canvas id="vabCanvas"></canvas>
+              <div class="vab-scale" id="vabScale"></div>
+            </div>
+          </div>
+          <div class="panel vab-detail">
+            <div class="panel-head"><h2>Montierte Stufe</h2><span class="hint" id="stageHint"></span></div>
+            <div id="stageDetail"></div>
+          </div>
+        </div>
+
+        <aside class="panel vab-stats">
+          <div class="panel-head"><h2>Live-Telemetrie</h2></div>
+          <div id="vabStats"></div>
+          <div id="vabChecks" class="check-list"></div>
+          <button class="btn primary wide" id="btnToPad">Zur Startrampe →</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================== START & FLUG ====================== -->
+    <section class="screen" id="screen-launch">
+      <div class="launch-shell">
+        <canvas id="flightCanvas"></canvas>
+
+        <div class="overlay-panel" id="launchPrep">
+          <div class="prep-head">
+            <h2 id="prepMissionTitle">Startvorbereitung</h2>
+            <span class="prep-sub" id="prepMissionSub"></span>
+          </div>
+          <div class="prep-grid">
+            <div class="prep-col">
+              <h3>Wetter</h3>
+              <div id="prepWeather" class="weather-card"></div>
+              <h3>Go / No-Go</h3>
+              <div id="prepChecks" class="check-list"></div>
+            </div>
+            <div class="prep-col">
+              <h3>Mission</h3>
+              <div id="prepMission" class="prep-info"></div>
+              <h3>Optionen</h3>
+              <div id="prepOptions" class="prep-options"></div>
+            </div>
+          </div>
+          <div class="prep-actions">
+            <button class="btn ghost" id="btnPrepBack">← Zurück zur Montagehalle</button>
+            <button class="btn primary" id="btnCountdown">Countdown starten</button>
+          </div>
+        </div>
+
+        <div id="flightHud" class="hidden">
+          <div class="hud hud-left">
+            <div class="big-readout">
+              <span class="ro-label">Höhe</span>
+              <span class="ro-value" id="hudAlt">0,0 km</span>
+            </div>
+            <div class="ro-row"><span>Geschwindigkeit</span><b id="hudSpeed">0 m/s</b></div>
+            <div class="ro-row"><span>Vertikal</span><b id="hudVy">0 m/s</b></div>
+            <div class="ro-row"><span>Δv übrig</span><b id="hudDv">0 m/s</b></div>
+            <div class="ro-row"><span>G-Kraft</span><b id="hudG">1,0 g</b></div>
+            <div class="ro-row"><span>Zeit</span><b id="hudTime">T+00:00</b></div>
+            <div class="throttle-wrap">
+              <label for="throttleSlider">Schub <b id="hudThrottle">100 %</b></label>
+              <input type="range" id="throttleSlider" min="0" max="100" value="100">
+            </div>
+          </div>
+
+          <div class="hud hud-right">
+            <div class="hud-mission">
+              <span class="ro-label">Mission</span>
+              <b id="hudMission">–</b>
+              <div class="progress"><div class="progress-fill" id="hudProgress"></div></div>
+              <small id="hudObjective">–</small>
+            </div>
+            <div id="hudStages" class="hud-stages"></div>
+          </div>
+
+          <div class="hud-controls">
+            <div class="warp-group" id="warpGroup">
+              <button class="warp active" data-warp="1">1×</button>
+              <button class="warp" data-warp="2">2×</button>
+              <button class="warp" data-warp="5">5×</button>
+              <button class="warp" data-warp="10">10×</button>
+            </div>
+            <button class="btn" id="btnStageSep">Stufe trennen <kbd>Space</kbd></button>
+            <button class="btn danger" id="btnAbort">Notabbruch</button>
+          </div>
+        </div>
+
+        <div class="mission-log" id="missionLogBox"></div>
+
+        <div class="landing-prompt hidden" id="landingPrompt">
+          <h3>Landung</h3>
+          <p id="landingText">Aufsetzpunkt halten — drücke <kbd>Space</kbd> im grünen Bereich!</p>
+          <div class="landing-track"><div class="landing-zone" id="landingZone"></div><div class="landing-marker" id="landingMarker"></div></div>
+          <button class="btn primary" id="btnLandingNow">Jetzt aufsetzen</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================== FORSCHUNG ======================== -->
+    <section class="screen" id="screen-tech">
+      <div class="tech-layout">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Forschung &amp; Technologie</h2>
+            <span class="hint" id="labHint"></span>
+          </div>
+          <div class="tech-scroll">
+            <div class="tech-canvas" id="techCanvas">
+              <svg class="tech-lines" id="techLines"></svg>
+              <div class="tech-nodes" id="techNodes"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="panel">
+          <div class="panel-head"><h2>Detail</h2></div>
+          <div id="techDetail" class="tech-detail"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================= PERSONAL & FLOTTE =================== -->
+    <section class="screen" id="screen-staff">
+      <div class="staff-layout">
+        <div class="panel">
+          <div class="panel-head"><h2>Astronauten</h2><span class="hint" id="crewHint"></span></div>
+          <div id="crewPool" class="crew-list"></div>
+          <div class="hire-row" id="hireCrewRow"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Bodeningenieure</h2><span class="hint" id="engHint"></span></div>
+          <div id="engPool" class="crew-list"></div>
+          <div class="hire-row" id="hireEngRow"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Hangar</h2><span class="hint" id="hangarHint"></span></div>
+          <div id="hangarList" class="hangar-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Meilensteine</h2></div>
+          <div id="milestoneList" class="milestones"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Optionen</h2></div>
+          <div id="optionsBox" class="options-box"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="data.js"></script>
+<script src="physics.js"></script>
+<script src="launch.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
